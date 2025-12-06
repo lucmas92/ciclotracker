@@ -1,22 +1,22 @@
-import './assets/main.css';
+import './assets/main.css'
 
-import { createApp } from 'vue';
-import { createPinia } from 'pinia';
+import { createApp } from 'vue'
+import { createPinia } from 'pinia'
 
-import App from './App.vue';
-import router from './router';
-import { useAuthStore } from './stores/auth'; // Importa lo store
+import App from './App.vue'
+import router from './router'
+import { useAuthStore } from './stores/auth' // Importa lo store
 
-const app = createApp(App);
+const app = createApp(App)
 
-app.use(createPinia());
-app.use(router);
+app.use(createPinia())
+app.use(router)
 
 // ----------------------------------------------------
 // INIZIALIZZAZIONE DELLA SESSIONE DI AUTENTICAZIONE
 // ----------------------------------------------------
-const authStore = useAuthStore();
+const authStore = useAuthStore()
 authStore.initializeUserSession().then(() => {
-    // Quando la sessione è caricata, il router è pronto
-    app.mount('#app');
-});
+  // Quando la sessione è caricata, il router è pronto
+  app.mount('#app')
+})

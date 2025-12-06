@@ -1,10 +1,10 @@
 <script setup lang="ts">
-import { onMounted } from 'vue';
-import { useRouter } from 'vue-router';
-import { useAuthStore } from '@/stores/auth';
+import { onMounted } from 'vue'
+import { useRouter } from 'vue-router'
+import { useAuthStore } from '@/stores/auth'
 
-const authStore = useAuthStore();
-const router = useRouter();
+const authStore = useAuthStore()
+const router = useRouter()
 
 /**
  * Controlla lo stato di autenticazione e reindirizza l'utente.
@@ -13,17 +13,17 @@ const router = useRouter();
  */
 const checkAuthentication = () => {
   if (authStore.isAuthenticated) {
-    const role = authStore.userRole;
+    const role = authStore.userRole
     if (role === 'cycle-manager') {
-      router.replace({ name: 'CycleManagerDashboard' });
+      router.replace({ name: 'CycleManagerDashboard' })
     } else if (role === 'partner') {
-      router.replace({ name: 'PartnerDashboard' });
+      router.replace({ name: 'PartnerDashboard' })
     }
   }
-};
+}
 
 // Esegui il controllo appena il componente viene montato
-onMounted(checkAuthentication);
+onMounted(checkAuthentication)
 
 // La reattività assicura che se l'utente esegue il logout dalla dashboard,
 // torna qui e vede il link di login/registrazione.
@@ -45,12 +45,7 @@ onMounted(checkAuthentication);
       <p>Benvenuto/a, **{{ authStore.user?.username }}**!</p>
       <p>Stai per essere reindirizzato/a al tuo dashboard...</p>
 
-      <button
-        @click="checkAuthentication"
-        class="cta-button secondary"
-      >
-        Vai al Dashboard
-      </button>
+      <button @click="checkAuthentication" class="cta-button secondary">Vai al Dashboard</button>
     </div>
   </div>
 </template>

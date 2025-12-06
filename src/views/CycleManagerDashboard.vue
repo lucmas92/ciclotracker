@@ -1,44 +1,44 @@
 <script setup lang="ts">
-import { ref, onMounted } from 'vue';
-import { useAuthStore } from '@/stores/auth';
-import { useCycleStore } from '@/stores/cycle'; // Importa il nuovo store
-import type { NewCycleEventPayload, CycleEventType } from '@/types/Cycle';
+import { ref, onMounted } from 'vue'
+import { useAuthStore } from '@/stores/auth'
+import { useCycleStore } from '@/stores/cycle' // Importa il nuovo store
+import type { NewCycleEventPayload, CycleEventType } from '@/types/Cycle'
 
-const authStore = useAuthStore();
-const cycleStore = useCycleStore();
+const authStore = useAuthStore()
+const cycleStore = useCycleStore()
 
 // Stato locale per il form di inserimento
-const selectedDate = ref(new Date().toISOString().substring(0, 10)); // Oggi in formato YYYY-MM-DD
-const selectedEventType = ref<CycleEventType>('start');
-const symptomDetails = ref('');
+const selectedDate = ref(new Date().toISOString().substring(0, 10)) // Oggi in formato YYYY-MM-DD
+const selectedEventType = ref<CycleEventType>('start')
+const symptomDetails = ref('')
 
 // Carica i dati del ciclo all'ingresso della dashboard
 onMounted(() => {
-  cycleStore.fetchCycleEvents();
-});
+  cycleStore.fetchCycleEvents()
+})
 
 const handleAddEvent = async () => {
-  if (!selectedDate.value) return;
+  if (!selectedDate.value) return
 
   const payload: NewCycleEventPayload = {
     event_date: selectedDate.value,
     event_type: selectedEventType.value,
-    details: selectedEventType.value === 'symptom' && symptomDetails.value
-             ? { description: symptomDetails.value }
-             : null,
-  };
+    details:
+      selectedEventType.value === 'symptom' && symptomDetails.value
+        ? { description: symptomDetails.value }
+        : null,
+  }
 
   try {
-    await cycleStore.addCycleEvent(payload);
+    await cycleStore.addCycleEvent(payload)
 
     // Reset del form
-    symptomDetails.value = '';
-    alert('Evento ciclo registrato con successo!');
-
+    symptomDetails.value = ''
+    alert('Evento ciclo registrato con successo!')
   } catch (error) {
-    alert('Errore durante la registrazione dell\'evento.');
+    alert("Errore durante la registrazione dell'evento.")
   }
-};
+}
 </script>
 
 <template>
@@ -76,8 +76,12 @@ const handleAddEvent = async () => {
 
     <div class="card summary-card">
       <h2>Riepilogo e Previsioni</h2>
-      <p>Prossimo Evento Previsto: <strong>{{ cycleStore.predictNextCycle }}</strong></p>
-      <p v-if="cycleStore.events.length > 0">Ultimo ciclo registrato: {{ cycleStore.sortedEvents[0].event_date }}</p>
+      <p>
+        Prossimo Evento Previsto: <strong>{{ cycleStore.predictNextCycle }}</strong>
+      </p>
+      <p v-if="cycleStore.events.length > 0">
+        Ultimo ciclo registrato: {{ cycleStore.sortedEvents[0].event_date }}
+      </p>
     </div>
 
     <div class="card history-card">
@@ -85,14 +89,14 @@ const handleAddEvent = async () => {
       <p v-if="cycleStore.loading">Caricamento eventi...</p>
       <ul v-else-if="cycleStore.sortedEvents.length > 0" class="event-list">
         <li v-for="event in cycleStore.sortedEvents" :key="event.id">
-          <strong>{{ event.event_date }}</strong>:
+          <strong>{{ event.event_date }}</strong
+          >:
           <span :class="event.event_type">{{ event.event_type.toUpperCase() }}</span>
           <span v-if="event.details?.description"> ({{ event.details.description }})</span>
         </li>
       </ul>
       <p v-else>Nessun evento registrato finora.</p>
     </div>
-
   </div>
 </template>
 
@@ -108,7 +112,9 @@ const handleAddEvent = async () => {
   box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
   margin-bottom: 20px;
 }
-.event-form input, .event-form select, .event-form button {
+.event-form input,
+.event-form select,
+.event-form button {
   padding: 10px;
   margin-right: 10px;
   border-radius: 4px;
@@ -133,7 +139,14 @@ const handleAddEvent = async () => {
 }
 
 /* Colori per tipi di evento */
-.start { color: #d81b60; font-weight: bold; }
-.end { color: #43a047; }
-.symptom { color: #ffb300; }
+.start {
+  color: #d81b60;
+  font-weight: bold;
+}
+.end {
+  color: #43a047;
+}
+.symptom {
+  color: #ffb300;
+}
 </style>
