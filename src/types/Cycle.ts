@@ -1,5 +1,5 @@
 // Tipi di eventi che registreremo
-export type CycleEventType = 'start' | 'end' | 'symptom' | 'predicted_start'
+export type CycleEventType = 'start' | 'end' | 'predicted_start'
 
 // Interfaccia per un singolo evento nel database
 export interface CycleEvent {

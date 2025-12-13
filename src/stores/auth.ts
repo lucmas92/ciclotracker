@@ -4,6 +4,38 @@ import type { User, UserRole } from '@/types/User'
 import { supabase } from '@/supabase'
 import router from '@/router' // <-- IMPORTIAMO IL CLIENT SUPABASE
 
+// Costante per la chiave di sessionStorage
+const SESSION_STORAGE_KEY = 'ciclotracker_user'
+
+// Helper per salvare l'utente in sessionStorage
+const saveUserToSessionStorage = (user: User): void => {
+  try {
+    sessionStorage.setItem(SESSION_STORAGE_KEY, JSON.stringify(user))
+  } catch (error) {
+    console.error('Error saving user to sessionStorage:', error)
+  }
+}
+
+// Helper per recuperare l'utente da sessionStorage
+const getUserFromSessionStorage = (): User | null => {
+  try {
+    const userData = sessionStorage.getItem(SESSION_STORAGE_KEY)
+    return userData ? JSON.parse(userData) : null
+  } catch (error) {
+    console.error('Error loading user from sessionStorage:', error)
+    return null
+  }
+}
+
+// Helper per rimuovere l'utente da sessionStorage
+const removeUserFromSessionStorage = (): void => {
+  try {
+    sessionStorage.removeItem(SESSION_STORAGE_KEY)
+  } catch (error) {
+    console.error('Error removing user from sessionStorage:', error)
+  }
+}
+
 // Helper per convertire il metadato di Supabase nel nostro tipo User
 const mapSupabaseUserToAppUser = (sbUser: any): User => {
   // Supabase salva i metadati nella colonna 'user_metadata' nel DB.
@@ -43,19 +75,31 @@ export const useAuthStore = defineStore('auth', () => {
   const initializeUserSession = async () => {
     isLoading.value = true
     try {
-      // Verifica la sessione utente corrente
+      // Prima prova a recuperare l'utente da sessionStorage
+      const cachedUser = getUserFromSessionStorage()
+      if (cachedUser) {
+        user.value = cachedUser
+      }
+
+      // Verifica la sessione utente corrente da Supabase
       const {
         data: { user: sbUser },
       } = await supabase.auth.getUser()
 
       if (sbUser) {
-        user.value = mapSupabaseUserToAppUser(sbUser)
+        const mappedUser = mapSupabaseUserToAppUser(sbUser)
+        user.value = mappedUser
+        // Salva in sessionStorage
+        saveUserToSessionStorage(mappedUser)
       } else {
         user.value = null
+        // Rimuovi da sessionStorage se non c'è sessione valida
+        removeUserFromSessionStorage()
       }
     } catch (error) {
       console.error('Error initializing session:', error)
       user.value = null
+      removeUserFromSessionStorage()
     } finally {
       isLoading.value = false
     }
@@ -71,7 +115,10 @@ export const useAuthStore = defineStore('auth', () => {
 
       if (error) throw error
       if (data.user) {
-        user.value = mapSupabaseUserToAppUser(data.user)
+        const mappedUser = mapSupabaseUserToAppUser(data.user)
+        user.value = mappedUser
+        // Salva l'utente in sessionStorage
+        saveUserToSessionStorage(mappedUser)
       }
     } catch (error) {
       console.error('Login failed:', error)
@@ -100,7 +147,10 @@ export const useAuthStore = defineStore('auth', () => {
 
       if (error) throw error
       if (data.user) {
-        user.value = mapSupabaseUserToAppUser(data.user)
+        const mappedUser = mapSupabaseUserToAppUser(data.user)
+        user.value = mappedUser
+        // Salva l'utente in sessionStorage
+        saveUserToSessionStorage(mappedUser)
       }
     } catch (error) {
       console.error('Registration failed:', error)
@@ -114,6 +164,8 @@ export const useAuthStore = defineStore('auth', () => {
     const { error } = await supabase.auth.signOut()
     if (error) console.error('Logout error:', error)
     user.value = null
+    // Rimuovi l'utente da sessionStorage
+    removeUserFromSessionStorage()
     await router.push({ name: 'Home' })
   }
 

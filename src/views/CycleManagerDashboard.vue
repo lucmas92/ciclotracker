@@ -10,7 +10,6 @@ const cycleStore = useCycleStore()
 // Stato locale per il form di inserimento
 const selectedDate = ref(new Date().toISOString().substring(0, 10)) // Oggi in formato YYYY-MM-DD
 const selectedEventType = ref<CycleEventType>('start')
-const symptomDetails = ref('')
 
 // Carica i dati del ciclo all'ingresso della dashboard
 onMounted(() => {
@@ -22,18 +21,13 @@ const handleAddEvent = async () => {
 
   const payload: NewCycleEventPayload = {
     event_date: selectedDate.value,
-    event_type: selectedEventType.value,
-    details:
-      selectedEventType.value === 'symptom' && symptomDetails.value
-        ? { description: symptomDetails.value }
-        : null,
+    event_type: selectedEventType.value
   }
 
   try {
     await cycleStore.addCycleEvent(payload)
 
     // Reset del form
-    symptomDetails.value = ''
     alert('Evento ciclo registrato con successo!')
   } catch (error) {
     alert("Errore durante la registrazione dell'evento.")
@@ -55,18 +49,7 @@ const handleAddEvent = async () => {
         <select id="event-type" v-model="selectedEventType">
           <option value="start">Inizio Ciclo (Flusso)</option>
           <option value="end">Fine Ciclo (Flusso)</option>
-          <option value="symptom">Sintomo/Nota</option>
         </select>
-
-        <div v-if="selectedEventType === 'symptom'" class="symptom-input">
-          <label for="symptom-details">Dettagli Sintomo/Nota:</label>
-          <input
-            type="text"
-            id="symptom-details"
-            v-model="symptomDetails"
-            placeholder="Es. Crampi forti, Umore basso"
-          />
-        </div>
 
         <button type="submit" :disabled="cycleStore.loading">
           {{ cycleStore.loading ? 'Salvataggio...' : 'Salva Evento' }}
@@ -145,8 +128,5 @@ const handleAddEvent = async () => {
 }
 .end {
   color: #43a047;
-}
-.symptom {
-  color: #ffb300;
 }
 </style>
