@@ -1,48 +1,93 @@
-# ciclotracker-app
+# CicloTracker
 
-This template should help get you started developing with Vue 3 in Vite.
+### Breve descrizione
 
-## Recommended IDE Setup
+Applicazione web/mobile per il monitoraggio del ciclo mestruale e la gestione delle notifiche al partner in modo sicuro
+e consensuale. 
 
-[VS Code](https://code.visualstudio.com/) + [Vue (Official)](https://marketplace.visualstudio.com/items?itemName=Vue.volar) (and disable Vetur).
+L'app registra sintomi e dati del ciclo, genera previsioni, e permette la condivisione
+selettiva dello stato con il partner. 
 
-## Recommended Browser Setup
+Architettura basata su Vue + TypeScript e Supabase per
+autenticazione, storage e database.
 
-- Chromium-based browsers (Chrome, Edge, Brave, etc.):
-  - [Vue.js devtools](https://chromewebstore.google.com/detail/vuejs-devtools/nhdogjmejiglipccpnnnanhbledajbpd) 
-  - [Turn on Custom Object Formatter in Chrome DevTools](http://bit.ly/object-formatters)
-- Firefox:
-  - [Vue.js devtools](https://addons.mozilla.org/en-US/firefox/addon/vue-js-devtools/)
-  - [Turn on Custom Object Formatter in Firefox DevTools](https://fxdx.dev/firefox-devtools-custom-object-formatters/)
 
-## Type Support for `.vue` Imports in TS
+Funzionalità principali: tracciamento giornaliero, previsione del periodo fertile, calendario e promemoria.
 
-TypeScript cannot handle type information for `.vue` imports by default, so we replace the `tsc` CLI with `vue-tsc` for type checking. In editors, we need [Volar](https://marketplace.visualstudio.com/items?itemName=Vue.volar) to make the TypeScript language service aware of `.vue` types.
+Privacy e sicurezza: autenticazione via Supabase, Row Level Security, minimizzazione dei dati, e raccomandazioni per non
+salvare informazioni sensibili non necessarie.
 
-## Customize configuration
 
-See [Vite Configuration Reference](https://vite.dev/config/).
+Integrazione tecnica: frontend Vue, backend leggero su Supabase (Auth, DB, Storage), variabili d'ambiente per
+configurazione locale.
 
-## Project Setup
+### Prerequisiti
 
-```sh
-npm install
-```
+- Node.js >= 16
+- npm o yarn
+- Account Supabase (https://supabase.com)
+- (Opzionale) Supabase CLI se vuoi gestire localmente il DB: `npm install -g supabase`
 
-### Compile and Hot-Reload for Development
+Configurazione Supabase (passi principali)
 
-```sh
-npm run dev
-```
+1. Crea un nuovo progetto su https://app.supabase.com.
+2. Nel progetto vai su Settings → API e copia:
+    - Project URL (es. https://xyz.supabase.co)
+    - anon/public API key (anon key)
+    - (se necessario per operazioni server) Service Role key
+3. Definisci le tabelle necessarie (es. users, rides). Puoi:
+    - Crearle via SQL nell'area SQL del progetto Supabase.
+    - Usare Supabase CLI e migrazioni: `supabase migration new init` e `supabase db push` (se presenti migrazioni nel
+      repo).
+4. Configura le policy RLS su tabelle sensibili se usi autenticazione.
 
-### Type-Check, Compile and Minify for Production
+Configurazione locale
 
-```sh
-npm run build
-```
+1. Clona il repository:
+   git clone https://github.com/<tuo-utente>/ciclotracker-app.git
+   cd ciclotracker-app
 
-### Lint with [ESLint](https://eslint.org/)
+2. Copia e modifica il file di esempio delle variabili d'ambiente:
+   cp .env.example .env.local
+   Apri `.env.local` e imposta:
+    - NEXT_PUBLIC_SUPABASE_URL=https://xyz.supabase.co
+    - NEXT_PUBLIC_SUPABASE_ANON_KEY=pk.XXX...
+    - (opzionale) SUPABASE_SERVICE_ROLE_KEY=sk.XXX...
 
-```sh
-npm run lint
-```
+   Esempio di .env.local:
+   ```
+   NEXT_PUBLIC_SUPABASE_URL=https://your-project.supabase.co
+   NEXT_PUBLIC_SUPABASE_ANON_KEY=your-anon-key
+   # SUPABASE_SERVICE_ROLE_KEY=your-service-role-key (non committare)
+   ```
+
+3. Installa le dipendenze:
+   npm install
+
+Avvio dell'app in sviluppo
+
+- Per avviare in modalità sviluppo:
+  npm run dev
+- Apri http://localhost:5164 (o la porta configurata) nel browser.
+
+Build
+
+- Costruzione:
+  npm run build
+
+Note sulla sicurezza
+
+- Non committare mai chiavi private (service role) nel repository.
+- Usa secret manager o variabili d'ambiente nel deployment.
+- Configura RLS (Row Level Security) e policy adeguate su Supabase.
+
+Troubleshooting
+
+- Problemi di autenticazione: verifica URL e anon key in .env.local.
+- Tabelle mancanti: crea le tabelle via SQL o applica le migrazioni.
+- Errori CORS: controlla le impostazioni del progetto Supabase per l'origine del client.
+
+Contribuire
+
+- Apri issue per bug o feature.
+- Crea PR seguendo le linee guida del progetto.
