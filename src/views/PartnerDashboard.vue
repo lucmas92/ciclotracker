@@ -3,12 +3,15 @@ import { ref, onMounted, computed } from 'vue'
 import { useAuthStore } from '@/stores/auth'
 import { useSharingStore } from '@/stores/sharing'
 import { useCycleStore } from '@/stores/cycle'
+import StatsComponent from '@/views/StatsComponent.vue'
+import { CyclePredictionService, type CycleStats } from '@/serivces/CyclePredictionService.ts'
 
 const authStore = useAuthStore()
 const sharingStore = useSharingStore()
 const cycleStore = useCycleStore()
 
 const keyInput = ref('')
+const stats = ref<CycleStats | null>(null)
 
 const currentDate = new Date().toLocaleDateString(undefined, {
   year: 'numeric',
@@ -45,6 +48,9 @@ onMounted(async () => {
   if (sharingStore.activeSharedId) {
     await cycleStore.fetchCycleEvents()
   }
+
+  const service = new CyclePredictionService(cycleStore.events)
+  stats.value = service.getStats()
 })
 
 const handleSendRequest = async () => {
@@ -200,31 +206,7 @@ const formatDate = (dateString: string) => {
           <!-- Quick Stats -->
           <div class="bg-white rounded-2xl shadow-lg p-6 hover:shadow-xl transition-shadow">
             <h3 class="text-lg font-bold text-gray-800 mb-4">Statistiche</h3>
-            <div class="space-y-4">
-              <div class="flex items-center justify-between p-3 bg-purple-50 rounded-lg">
-                <span class="text-sm text-gray-600">Durata media</span>
-                <span class="text-lg font-bold text-purple-600">7 giorni</span>
-              </div>
-              <div class="flex items-center justify-between p-3 bg-pink-50 rounded-lg">
-                <span class="text-sm text-gray-600">Prossimo ciclo</span>
-                <span class="text-lg font-bold text-pink-600">~3 Gen</span>
-              </div>
-              <div class="flex items-center justify-between p-3 bg-blue-50 rounded-lg">
-                <span class="text-sm text-gray-600">Eventi totali</span>
-                <span class="text-lg font-bold text-blue-600">3</span>
-              </div>
-            </div>
-          </div>
-
-          <!-- Tips Card -->
-          <div
-            class="bg-gradient-to-br from-indigo-500 to-purple-600 rounded-2xl shadow-lg p-6 text-white"
-          >
-            <h3 class="text-lg font-bold mb-2">💡 Suggerimento</h3>
-            <p class="text-sm opacity-90">
-              Durante questa fase, il supporto emotivo è particolarmente importante. Mostra
-              comprensione e pazienza.
-            </p>
+            <StatsComponent :stats="stats" />
           </div>
         </div>
       </div>

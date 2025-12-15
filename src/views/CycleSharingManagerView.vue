@@ -63,7 +63,14 @@ const handleRevoke = async () => {
             </p>
           </div>
           <p class="key-info">
-            🕐 Generato il {{ new Date(sharingStore.activeKey.created_at).toLocaleDateString('it-IT', { day: 'numeric', month: 'long', year: 'numeric' }) }}
+            🕐 Generato il
+            {{
+              new Date(sharingStore.activeKey.created_at).toLocaleDateString('it-IT', {
+                day: 'numeric',
+                month: 'long',
+                year: 'numeric',
+              })
+            }}
           </p>
           <button @click="handleGenerateKey" class="btn secondary-btn">
             <span>🔄</span> Rigenera Nuova Chiave
@@ -74,7 +81,11 @@ const handleRevoke = async () => {
             <span class="empty-icon">🔐</span>
             <p class="empty-text">Non hai una chiave attiva.</p>
           </div>
-          <button @click="handleGenerateKey" :disabled="sharingStore.loading" class="btn primary-btn">
+          <button
+            @click="handleGenerateKey"
+            :disabled="sharingStore.loading"
+            class="btn primary-btn"
+          >
             <span>✨</span> Genera Chiave di Condivisione
           </button>
         </div>
@@ -94,19 +105,31 @@ const handleRevoke = async () => {
           <p>Caricamento...</p>
         </div>
         <ul v-else-if="sharingStore.pendingRequests.length > 0" class="request-list">
-          <li v-for="req in sharingStore.pendingRequests" :key="req.request_id" class="request-item">
+          <li
+            v-for="req in sharingStore.pendingRequests"
+            :key="req.request_id"
+            class="request-item"
+          >
             <div class="request-info">
               <span class="user-icon">👤</span>
               <div class="request-text">
                 <span class="request-label">Richiesta da</span>
-                <strong class="user-name">{{ req.requester_username || 'Utente Sconosciuto' }}</strong>
+                <strong class="user-name">{{
+                  req.requester_username || 'Utente Sconosciuto'
+                }}</strong>
               </div>
             </div>
             <div class="actions">
-              <button @click="handleRequestAction(req.request_id, 'accepted')" class="btn accept-btn">
+              <button
+                @click="handleRequestAction(req.request_id, 'accepted')"
+                class="btn accept-btn"
+              >
                 <span>✓</span> Accetta
               </button>
-              <button @click="handleRequestAction(req.request_id, 'rejected')" class="btn reject-btn">
+              <button
+                @click="handleRequestAction(req.request_id, 'rejected')"
+                class="btn reject-btn"
+              >
                 <span>✗</span> Rifiuta
               </button>
             </div>
@@ -150,7 +173,8 @@ const handleRevoke = async () => {
   max-width: 900px;
   margin: 0 auto;
   padding: 20px;
-  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+  font-family:
+    -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
 }
 
 /* Header Section */
@@ -185,7 +209,9 @@ const handleRevoke = async () => {
   background: white;
   box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
   overflow: hidden;
-  transition: transform 0.3s ease, box-shadow 0.3s ease;
+  transition:
+    transform 0.3s ease,
+    box-shadow 0.3s ease;
 }
 
 .card:hover {
@@ -302,8 +328,12 @@ const handleRevoke = async () => {
 }
 
 @keyframes spin {
-  0% { transform: rotate(0deg); }
-  100% { transform: rotate(360deg); }
+  0% {
+    transform: rotate(0deg);
+  }
+  100% {
+    transform: rotate(360deg);
+  }
 }
 
 /* Request List */

@@ -9,7 +9,9 @@ const authStore = useAuthStore()
   <div id="app-container" class="min-h-screen bg-gray-50 flex flex-col">
     <header class="bg-white shadow-md sticky top-0 z-10">
       <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 flex justify-between items-center">
+        <!--        link nascosto da mobile ma visibile poi-->
         <RouterLink
+          :class="{ 'hidden sm:flex': true }"
           to="/"
           class="flex items-center space-x-2 text-pink-600 hover:text-pink-700 transition duration-150"
         >
@@ -59,7 +61,7 @@ const authStore = useAuthStore()
       </div>
     </header>
 
-    <main class="flex-grow max-w-7xl mx-auto w-full px-4 sm:px-6 lg:px-8 py-8">
+    <main class="flex-grow mx-auto w-full">
       <RouterView />
     </main>
   </div>
